@@ -199,29 +199,28 @@
 
     <input type="text" id="referral-input" placeholder="Kòd parrenaj..." style="display:none;">
 
-    <button class="btn" id="pay-btn" onclick="openMonCashModal()">Peye 1,000 Gdes (MonCash / Natcash)</button>
+    <button class="btn" id="pay-btn" onclick="openMonCashModal()">Peye 1,000 Gdes (Natcash)</button>
     <button class="btn-outline" id="share-btn-container" onclick="getReferralCode()" style="display:none;">Jwenn Kòd Parenn mwen pou m pataje</button>
     <div id="api-response" style="margin-top: 10px; font-size: 12px; color: #ff505d;"></div>
   </div>
 
-  <!-- Modal Pou Chwazi Rezo a ak Soumèt Demann -->
+  <!-- Modal Pou Peye ak Soumèt Demann -->
   <div class="modal-overlay" id="moncash-modal">
     <div class="modal-content">
       <div style="color: #f5a94d; font-weight: bold; font-size: 16px; margin-bottom: 10px;">📱 Enfòmasyon Peman</div>
 
       <div style="background: #18130e; border: 1px solid #f5a94d; padding: 12px; border-radius: 6px; margin-bottom: 12px; text-align: left;">
-        <div style="font-size: 12px; color: #f9c077; font-weight: bold;">Rezo w chwazi a:</div>
-        <div id="display-network-name" style="font-size: 14px; color: #f4d7cf; margin-bottom: 6px;">Digicel MonCash</div>
-        <div style="font-size: 12px; color: #f9c077; font-weight: bold;">Nimewo Pwopriyetè pou Voye Kòb la:</div>
-        <div id="display-target-phone" style="font-size: 18px; color: #f5a94d; font-weight: bold; letter-spacing: 1px;">38258915</div>
+        <div style="font-size: 12px; color: #f9c077; font-weight: bold;">Rezo disponib:</div>
+        <div id="display-network-name" style="font-size: 14px; color: #f4d7cf; margin-bottom: 6px;">Natcom Natcash</div>
+        <div style="font-size: 12px; color: #f9c077; font-weight: bold;">Kòd 6 Chif Ajan Biznis:</div>
+        <div id="display-target-code" style="font-size: 18px; color: #f5a94d; font-weight: bold; letter-spacing: 2px;">000000</div>
         <div style="font-size: 11px; color: #aaa; margin-top: 4px;">Montan: <b>1,000 Gdes</b></div>
       </div>
 
-      <button class="btn" style="background-color: #2e7d32; color: #fff; margin-bottom: 10px; font-size: 13px;" onclick="copyOwnerNumber()">📋 Kopye Nimewo sa a</button>
-      <div id="copy-feedback" style="font-size: 11px; color: #97c373; margin-bottom: 8px; display: none;">✔ Nimewo a kopye!</div>
+      <button class="btn" style="background-color: #2e7d32; color: #fff; margin-bottom: 10px; font-size: 13px;" onclick="copyAgentCode()">📋 Kopye Kòd 6 Chif Ajan an</button>
+      <div id="copy-feedback" style="font-size: 11px; color: #97c373; margin-bottom: 8px; display: none;">✔ Kòd 6 chif ajan an kopye!</div>
 
       <select id="payment-network" onchange="updateModalInfo()">
-        <option value="moncash">Digicel MonCash</option>
         <option value="natcash">Natcom Natcash</option>
       </select>
 
@@ -230,7 +229,7 @@
 
       <div id="client-debug-status" style="margin-top: 8px; font-size: 11px; color: #ff505d; font-weight: bold;"></div>
 
-      <button class="btn" onclick="triggerUSSDMenu()">Rele *202# pou Fè Peman an</button>
+      <button class="btn" onclick="triggerUSSDMenu()">Peye pa Natcash</button>
       <button class="btn" id="submit-btn" style="background-color: #1976d2; color: #fff; margin-top: 8px;" onclick="submitPaymentRequest()">Voye Demann Debloke</button>
       <button class="btn-outline" onclick="closeMonCashModal()" style="margin-top: 8px; border-color: #ff505d; color: #ff505d;">Anile</button>
     </div>
@@ -261,6 +260,11 @@
   </div>
 
   <script>
+    // Mete kòd 6 chif Ajan Biznis Natcash ou a nan plas "000000" anba a
+    const NATCASH_AGENT_CODE = "000000";
+    // Lè w gen kòd 6 chif Ajan Biznis MonCash la, mete l la a epi ajoute <option value="moncash">Digicel MonCash</option> nan select #payment-network
+    const MONCASH_AGENT_CODE = "";
+
     const SUPABASE_URL = "https://qmeddeggtnwztrifrvhn.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_echege58gdm_HH9C3nBtFQ_niU77aW-";
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -307,7 +311,7 @@
         clientName: row.client_name || row.clientName || "Kliyan San Non",
         phone: rawPhone || "Pa gen nimewo",
         rawPhone: rawPhone,
-        network: row.network || "moncash",
+        network: row.network || "natcash",
         networkLabel: formatNetworkLabel(row.network),
         selectedOffer: row.selected_offer || "12 Liv Istorik (1,000 Gdes)",
         parentRef: (row.parent_ref || row.parentRef || OWNER_REF_CODE).trim(),
@@ -457,7 +461,7 @@
               refCode: pRef,
               referrerName: "",
               phone: "",
-              networkLabel: "Digicel MonCash",
+              networkLabel: "Natcom Natcash",
               clientsCount: 0,
               approvedCount: 0,
               storedBalance: 0,
@@ -730,13 +734,21 @@
 
     function updateModalInfo() {
       const network = document.getElementById('payment-network').value;
-      document.getElementById('display-network-name').textContent = (network === "moncash") ? "Digicel MonCash" : "Natcom Natcash";
-      document.getElementById('display-target-phone').textContent = (network === "moncash") ? "38258915" : "42125630";
+      const nameDisplay = document.getElementById('display-network-name');
+      const codeDisplay = document.getElementById('display-target-code');
+
+      if (network === "moncash" && MONCASH_AGENT_CODE) {
+        nameDisplay.textContent = "Digicel MonCash";
+        codeDisplay.textContent = MONCASH_AGENT_CODE;
+      } else {
+        nameDisplay.textContent = "Natcom Natcash";
+        codeDisplay.textContent = NATCASH_AGENT_CODE;
+      }
     }
 
-    function copyOwnerNumber() {
-      const phoneText = document.getElementById('display-target-phone').textContent.trim();
-      navigator.clipboard.writeText(phoneText).then(() => {
+    function copyAgentCode() {
+      const codeText = document.getElementById('display-target-code').textContent.trim();
+      navigator.clipboard.writeText(codeText).then(() => {
         const feedback = document.getElementById('copy-feedback');
         feedback.style.display = "block";
         setTimeout(() => { feedback.style.display = "none"; }, 4000);
